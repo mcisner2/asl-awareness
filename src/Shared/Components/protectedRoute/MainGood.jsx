@@ -16,17 +16,21 @@ const MainGood = () => {
     navigate("/");
   };
 
+  // Greet by first name; fall back to the username (their email) if there is none
+  const name = user.get("firstName") || user.get("username");
+
   // return main page
   return (
     <div>
-      <h1>
-        User: {user.get("firstName") || user.get("username")}{" "}
-        {user.get("lastName")}
-      </h1>
-      <button onClick={handleLogout}>Logout</button>
-      <button>
-        <Link to="/">Go back.</Link>
-      </button>
+      <h1>Welcome, {name}!</h1>
+      <div className="button-row">
+        <Link to="/" className="btn">
+          Go back
+        </Link>
+        <button type="button" className="btn-secondary" onClick={handleLogout}>
+          Logout
+        </button>
+      </div>
     </div>
   );
 };

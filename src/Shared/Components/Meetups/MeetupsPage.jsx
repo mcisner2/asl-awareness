@@ -128,7 +128,7 @@ export default function MeetupsPage() {
       </details>
 
       <h3>Schedule a meet-up</h3>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="form-stack">
         <div>
           <label>
             Title{" "}
