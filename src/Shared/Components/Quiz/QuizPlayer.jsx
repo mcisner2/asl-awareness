@@ -7,8 +7,13 @@ import { Link, useParams } from "react-router-dom";
 import starterQuiz from "@/Misc/Features/Quiz/starterQuiz.json";
 import { AnimatedSign } from "../Signs/Library/AnimatedSign.jsx";
 import { scoreQuiz, shuffled, signsById } from "./quizEngine.js";
-import { getMyQuiz } from "./quizModel.jsx";
+import { getMyQuiz, saveAttempt } from "./quizModel.jsx";
 import Credits from "../Signs/Library/Credits.jsx";
+// NEW: save per-sign results to the user's progress, and build practice quizzes
+import { checkUser } from "../Authentication/authService.jsx";
+import { recordQuizResults } from "../Progress/progressModel.jsx";
+import { signResultsFromQuiz } from "../Progress/progressStats.js";
+import { loadPracticeQuiz } from "../Progress/loadPracticeQuiz.js";
 
 export default function QuizPlayer({ signs = [] }) {
   const { quizId } = useParams();
@@ -17,12 +22,17 @@ export default function QuizPlayer({ signs = [] }) {
   const [answers, setAnswers] = useState({});
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0); // bumps on Retake to reshuffle
+  const [saveNote, setSaveNote] = useState(""); // NEW: shown if saving progress fails
 
   useEffect(() => {
     if (quizId === "starter") return;
-    getMyQuiz(quizId)
+    // NEW: "practice" builds a quiz from the signs this user needs to review
+    const load = quizId === "practice" ? loadPracticeQuiz() : getMyQuiz(quizId);
+    load
       .then(setQuiz)
-      .catch(() => setError("Could not find that quiz."));
+      .catch(() =>
+        setError(quizId === "practice" ? "Could not build a practice quiz." : "Could not find that quiz.")
+      );
   }, [quizId]);
 
   const questions = useMemo(
@@ -50,6 +60,10 @@ export default function QuizPlayer({ signs = [] }) {
   };
   const choose = (q, value) => setAnswers({ ...answers, [q.id]: value });
   const answered = Object.keys(answers).length;
+  // signs answered wrong in this attempt (sign questions only), without repeats
+  const missed = result
+    ? [...new Set(signResultsFromQuiz(quiz.questions, result).filter((r) => !r.correct).map((r) => r.signId))]
+    : [];
 
   return (
     <main className="quiz-player">
@@ -60,7 +74,19 @@ export default function QuizPlayer({ signs = [] }) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          setResult(scoreQuiz(quiz.questions, answers));
+          const scored = scoreQuiz(quiz.questions, answers);
+          setResult(scored);
+          // NEW: logged-in users get per-sign results saved for the progress page.
+          // A failed save never stops the score from showing.
+          if (checkUser()) {
+            // one private record per attempt, for the "Previous attempts" dropdown
+            saveAttempt({ quizId, title: quiz.title, score: scored.score, total: scored.total }).catch(() =>
+              setSaveNote("Your score could not be saved to your attempt history.")
+            );
+            recordQuizResults(signResultsFromQuiz(quiz.questions, scored)).catch(() =>
+              setSaveNote("Your score could not be saved to your progress.")
+            );
+          }
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
       >
@@ -68,6 +94,22 @@ export default function QuizPlayer({ signs = [] }) {
           <p className="score-banner" role="status">
             You scored {result.score} / {result.total}
           </p>
+        )}
+        {saveNote && <p role="alert">{saveNote}</p>}
+        {missed.length > 0 && (
+          <section className="review-box" aria-labelledby="review-heading">
+            <h2 id="review-heading">Signs to review</h2>
+            <p className="muted">You missed these. They'll show up first in your next practice quiz.</p>
+            <ul className="weak-signs">
+              {missed.map((id) => (
+                <li key={id}>
+                  {signsById[id] && <AnimatedSign sign={signsById[id]} size={84} showCaption={false} />}
+                  <strong>{signsById[id]?.label ?? id}</strong>
+                </li>
+              ))}
+            </ul>
+            <Link to="/quiz/practice" className="btn">Practice these signs</Link>
+          </section>
         )}
 
         {questions.map((q, n) => {
@@ -138,6 +180,7 @@ export default function QuizPlayer({ signs = [] }) {
                 onClick={() => {
                   setAnswers({});
                   setResult(null);
+                  setSaveNote("");
                   setAttempt((a) => a + 1);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}

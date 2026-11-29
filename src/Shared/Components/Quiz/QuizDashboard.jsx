@@ -8,6 +8,8 @@ import starterQuiz from "@/Misc/Features/Quiz/starterQuiz.json";
 import { deleteMyQuiz, listMyQuizzes, saveMyQuiz } from "./quizModel.jsx";
 import ChatWidget from "./ChatWidget.jsx";
 import ConfirmDialog from "./ConfirmDialog.jsx";
+import RecommendedCard from "./RecommendedCard.jsx";
+import AttemptsDropdown from "./AttemptsDropdown.jsx";
 import Credits from "../Signs/Library/Credits.jsx";
 
 // short summary line for a card, e.g. "7 questions · 4 with signs"
@@ -18,7 +20,7 @@ function summary(questions) {
     : `${questions.length} questions`;
 }
 
-function QuizCard({ to, title, questions, badge, date, isNew, onDelete }) {
+function QuizCard({ quizId, to, title, questions, badge, date, isNew, onDelete }) {
   return (
     <li className={`quiz-card ${isNew ? "is-new" : ""}`}>
       <Link to={to} className="quiz-card-link">
@@ -30,6 +32,7 @@ function QuizCard({ to, title, questions, badge, date, isNew, onDelete }) {
         </p>
         <span className="quiz-card-cta">Take quiz &rarr;</span>
       </Link>
+      <AttemptsDropdown quizId={quizId} />
       {onDelete && (
         <button type="button" className="btn-link-danger" onClick={onDelete} aria-label={`Delete ${title}`}>
           Delete
@@ -90,13 +93,15 @@ export default function QuizDashboard() {
 
       <div className="dashboard-grid">
         <section aria-labelledby="quiz-list-heading">
+          <RecommendedCard />
           <h2 id="quiz-list-heading">Your quizzes</h2>
           {error && <p role="alert">{error}</p>}
           <ul className="quiz-list">
-            <QuizCard to="/quiz/starter" title={starterQuiz.title} questions={starterQuiz.questions} badge="Starter" />
+            <QuizCard quizId="starter" to="/quiz/starter" title={starterQuiz.title} questions={starterQuiz.questions} badge="Starter" />
             {mine.map((q) => (
               <QuizCard
                 key={q.id}
+                quizId={q.id}
                 to={`/quiz/${q.id}`}
                 title={q.title}
                 questions={q.questions}

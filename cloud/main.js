@@ -1,10 +1,13 @@
 // main.js: Back4App Cloud Code entry point.
-// Upload the contents of this folder (main.js, gemini.js, validateQuiz.js,
-// quiz.md) to Back4App > Cloud Functions, and set GEMINI_API_KEY there.
+// Upload the contents of this folder (main.js, llm.js, openaiCompat.js, gemini.js, validateQuiz.js,
+// quiz.md) to Back4App > Cloud Functions. Set LLM_PROVIDER (grok | groq | gemini)
+// and that provider's key (XAI_API_KEY, GROQ_API_KEY, or GEMINI_API_KEY) in
+// Server Settings > Environment Variables.
 const fs = require("fs");
 const path = require("path");
-const { generate } = require("./gemini");
+const { generate } = require("./llm");
 const { validateQuiz, MAX_QUESTIONS } = require("./validateQuiz");
+const { learnerNote } = require("./learnerContext");
 
 // If quiz.md was not uploaded, still register the function (so it does not
 // show up as "Invalid function") and log a clear warning instead of crashing.
@@ -39,6 +42,8 @@ Parse.Cloud.define("generateQuiz", async (request) => {
   if (!request.user) throw new Parse.Error(209, "Log in to build quizzes");
   if (rateLimited(request.user.id)) throw new Parse.Error(141, "Too many requests, try again later");
   const messages = cleanMessages(request.params.messages);
+  // optional: which signs the learner is weak on, so the quiz targets gaps
+  const systemPrompt = SYSTEM_PROMPT + learnerNote(request.params.context);
 
   // Only the chat text goes to the LLM: no account data.
   const started = Date.now();
@@ -46,7 +51,7 @@ Parse.Cloud.define("generateQuiz", async (request) => {
   for (let i = 0; i < 2; i++) {
     // no time left for a second Gemini call before the ~30s proxy limit
     if (i > 0 && Date.now() - started > 6000) break;
-    const out = await generate(SYSTEM_PROMPT, attempt);
+    const out = await generate(systemPrompt, attempt);
     if (!out.quiz) return { reply: out.reply, quiz: null };
     const { ok, errors } = validateQuiz(out.quiz);
     if (ok) return { reply: out.reply, quiz: { ...out.quiz, source: "ai" } };

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { getCurrentUser } from "../Authentication/authService.jsx";
 import { updateProfile, changePassword } from "./profileModel.jsx";
+import LearnedHistory from "./LearnedHistory.jsx";
 
 // Protected page for /profile: edit name, email (also the username),
 // and password.
@@ -64,8 +65,7 @@ export default function ProfilePage() {
 
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      {/* TODO: show learned signs and past quiz scores once Progress and
-          QuizResult exist (story 6) */}
+      <LearnedHistory />
     </section>
   );
 }
