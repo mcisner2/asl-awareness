@@ -5,7 +5,7 @@ import {
   listUpcomingMeetups,
   reportMeetup,
 } from "./meetupModel.jsx";
-import { jitsiUrl } from "./jitsi.js";
+import { jitsiUrl } from "./Jitsi.js";
 import { DURATIONS, LEVELS, validateMeetup } from "./meetupRules.js";
 
 // MeetupsPage.jsx

@@ -1,7 +1,7 @@
 // Run from the project root:  node --test src/Shared/Components/Meetups/
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeRoomName, isValidRoomName, jitsiUrl, joinWindow } from "./jitsi.js";
+import { makeRoomName, isValidRoomName, jitsiUrl, joinWindow } from "./Jitsi.js";
 
 test("makeRoomName makes a valid, random-looking room name", () => {
   const a = makeRoomName();

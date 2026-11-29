@@ -1,5 +1,5 @@
 import Parse from "parse";
-import { makeRoomName, joinWindow } from "./jitsi.js";
+import { makeRoomName, joinWindow } from "./Jitsi.js";
 import { hostLabel } from "./meetupRules.js";
 
 // Parse model for meet-ups. All Parse calls for this feature live here, so
