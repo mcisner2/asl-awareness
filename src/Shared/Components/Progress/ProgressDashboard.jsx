@@ -131,11 +131,10 @@ export default function ProgressDashboard() {
 
       {/* /quiz/practice is handled by QuizPlayer: it builds a quiz from the
           signs you miss most, then signs you have not been asked yet */}
-      <p>
-        <Link to="/quiz/practice">Practice these signs</Link>
-        {" | "}
-        <Link to="/quiz">Take a quiz</Link>
-      </p>
+      <div className="button-row">
+        <Link to="/quiz/practice" className="btn">Practice these signs</Link>
+        <Link to="/quiz" className="btn btn-secondary">Take a quiz</Link>
+      </div>
 
       <details>
         <summary>How these levels work</summary>

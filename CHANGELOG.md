@@ -11,6 +11,7 @@
 - Profile page: compact "Signs you've learned" section listing learned and not-yet-learned signs
 - "Previous attempts" dropdown on each quiz card (date, score, best); each submitted attempt is saved to a private `QuizResult` class
 - ASL Directory (Signs page) now includes J and Z as motion clips, with search, sort and "Mark as learned" like the other letters
+- Browser tab icon (the two hands from the logo) replacing the default Vite icon
 - Site logo in the navigation (links home; inverted on the light theme)
 - LLM provider switch (`cloud/llm.js`, `cloud/openaiCompat.js`): Grok (xAI) or Groq, alongside Gemini, chosen with `LLM_PROVIDER`
 - Faster sign media: J/Z clips re-encoded (790 KB to 175 KB), clips load and play only when on screen, lazy photos, cache headers for `/signs/` in `vercel.json`
