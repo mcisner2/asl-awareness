@@ -1,19 +1,12 @@
 // AnimatedSign.jsx
 // Shows one sign from signLibrary.json using real photos from public/signs/.
 // If an entry has a `clip` (an mp4/webm/gif/webp of the real motion), that is
-// played instead of the drawn path; Pause shows the still photo.
+// played instead of the drawn path. Clips play on repeat with no controls.
 // Letters with motion (J, Z) show the photo of the starting handshape with an
 // animated path drawn over it: a trail follows the fingertip's route and a dot
-// travels along it. Pause freezes it showing the whole path. Falls back to the
+// travels along it. Falls back to the
 // pixel sprite if a photo is missing, and honors reduced-motion.
 import { useEffect, useRef, useState } from "react";
-
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 function Sprite({ pixels, name }) {
   const ref = useRef(null);
@@ -39,8 +32,10 @@ function LazyClip({ src, poster, name, onError }) {
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
+          // First time: this loads the video, and autoPlay starts it once the
+          // source is set. Later: resume after scrolling back into view.
           setNear(true);
-          video.play?.().catch(() => {}); // autoplay can be blocked; poster still shows
+          if (video.getAttribute("src")) video.play?.().catch(() => {});
         } else {
           video.pause?.();
         }
@@ -57,6 +52,7 @@ function LazyClip({ src, poster, name, onError }) {
       poster={poster}
       aria-label={name}
       preload="none"
+      autoPlay
       loop
       muted
       playsInline
@@ -66,36 +62,34 @@ function LazyClip({ src, poster, name, onError }) {
 }
 
 // The overlay uses the photo's own 240x180 coordinates so it lines up with it.
-function MotionPath({ d, paused }) {
+function MotionPath({ d }) {
   return (
-    <svg viewBox="0 0 240 180" className={`sign-overlay ${paused ? "is-paused" : ""}`} aria-hidden="true">
+    <svg viewBox="0 0 240 180" className="sign-overlay" aria-hidden="true">
       <path d={d} pathLength="100" className="trail-halo" />
       <path d={d} pathLength="100" className="trail" />
-      {!paused && (
-        <circle r="6" className="trail-dot">
-          <animateMotion
-            dur="2.6s"
-            repeatCount="indefinite"
-            path={d}
-            keyPoints="0;1;1"
-            keyTimes="0;0.75;1"
-            calcMode="linear"
-          />
-        </circle>
-      )}
+      <circle r="6" className="trail-dot">
+        <animateMotion
+          dur="2.6s"
+          repeatCount="indefinite"
+          path={d}
+          keyPoints="0;1;1"
+          keyTimes="0;0.75;1"
+          calcMode="linear"
+        />
+      </circle>
     </svg>
   );
 }
 
-export function AnimatedSign({ sign, pixels, size = 120, showCaption = true }) {
-  const [paused, setPaused] = useState(prefersReducedMotion);
+// square: force a square frame (used in the directory grid so every tile is the
+// same height and the buttons under them line up). The whole clip stays visible.
+export function AnimatedSign({ sign, pixels, size = 120, showCaption = true, square = false }) {
   const [failedSrc, setFailedSrc] = useState(null);
   if (!sign) return null;
   const name = sign.description || `ASL sign for ${sign.label}`;
   const clip = sign.clip && failedSrc !== sign.clip ? sign.clip : null;
   const isVideo = /\.(mp4|webm|mov)$/i.test(clip || "");
-  const playingClip = clip && !paused;
-  const src = playingClip && !isVideo ? clip : sign.still || sign.media;
+  const src = clip && !isVideo ? clip : sign.still || sign.media;
   const broken = !src || failedSrc === src;
   // the drawn path is only the fallback when there is no real clip
   const hasPath = !clip && sign.hasMotion && sign.trace && !broken;
@@ -105,9 +99,9 @@ export function AnimatedSign({ sign, pixels, size = 120, showCaption = true }) {
       {/* clips are portrait phone video, the Wikimedia photos are landscape */}
       <div
         className={`sign-frame ${clip ? "is-portrait" : ""}`}
-        style={{ width: size, height: Math.round(size * (clip ? 1.25 : 0.75)) }}
+        style={{ width: size, height: Math.round(size * (square ? 1 : clip ? 1.25 : 0.75)) }}
       >
-        {playingClip && isVideo ? (
+        {clip && isVideo ? (
           <LazyClip
             src={clip}
             poster={sign.still}
@@ -134,14 +128,9 @@ export function AnimatedSign({ sign, pixels, size = 120, showCaption = true }) {
           // no sprite exists for this letter (J, Z): say so instead of a blank box
           <p className="sign-missing" role="img" aria-label={name}>Image unavailable</p>
         )}
-        {hasPath && <MotionPath d={sign.trace} paused={paused} />}
+        {hasPath && <MotionPath d={sign.trace} />}
       </div>
       {showCaption && <figcaption>{sign.label}</figcaption>}
-      {(hasPath || clip) && (
-        <button type="button" onClick={() => setPaused((p) => !p)} aria-pressed={paused}>
-          {paused ? "Play motion" : "Pause"}
-        </button>
-      )}
     </figure>
   );
 }

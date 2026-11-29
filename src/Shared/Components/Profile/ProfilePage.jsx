@@ -46,7 +46,7 @@ export default function ProfilePage() {
   return (
     <section>
       <h2>Profile</h2>
-      <form onSubmit={handleSave}>
+      <form onSubmit={handleSave} className="form-stack">
         <label>First name <input value={firstName} required
           onChange={(e) => setFirstName(e.target.value)} /></label>
         <label>Last name <input value={lastName} required
@@ -57,7 +57,7 @@ export default function ProfilePage() {
         <button type="submit">Save profile</button>
       </form>
 
-      <form onSubmit={handlePassword}>
+      <form onSubmit={handlePassword} className="form-stack">
         <label>New password <input type="password" minLength={6} required
           value={newPassword} onChange={(e) => setNewPassword(e.target.value)} /></label>
         <button type="submit">Change password</button>

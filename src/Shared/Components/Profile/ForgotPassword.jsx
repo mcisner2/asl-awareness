@@ -23,7 +23,7 @@ export default function ForgotPassword() {
   return (
     <section>
       <h2>Reset your password</h2>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} className="form-stack">
         <label>
           Email <input type="email" value={email} required
             onChange={(e) => setEmail(e.target.value)} />

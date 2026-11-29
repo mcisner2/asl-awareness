@@ -6,9 +6,24 @@ import { useEffect, useState } from "react";
   // convert rgba bytes into a pixelated image
 import { labelToLetter } from "../Services/getData.jsx";
 import { SignImage } from "./SignImage.jsx";
+// J and Z are not in the database sprite set (they need motion), so they come
+// from the sign library, which has recorded clips for them.
+import library from "../Library/signLibrary.json";
+import { AnimatedSign } from "../Library/AnimatedSign.jsx";
 // NEW: "mark as learned" support (loading and saving live in the Progress folder)
 import { useLearned, signIdForLetter } from "../../Progress/useLearned.jsx";
 import { LearnedToggle } from "../../Progress/LearnedToggle.jsx";
+
+// Adds a library entry for every letter the database set is missing. Each one
+// gets the same numeric label (A = 0 ... Z = 25) as the database signs, so
+// searching and sorting treat it like any other letter.
+function withMissingLetters(signs) {
+  const have = new Set(signs.map((s) => s.label));
+  const extra = library
+    .map((entry) => ({ label: entry.label.charCodeAt(0) - 65, librarySign: entry }))
+    .filter((s) => !have.has(s.label));
+  return [...signs, ...extra];
+}
 
 // construct page here with title and signs
 export function SignPage({ title = "ASL Directory", signs = [] }) {
@@ -28,7 +43,8 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
 
   // Filter the signs down to the ones matching the typed text.
   // Case-insensitive, since .toLowerCase() is used.
-  const filteredSigns = signs.filter((sign) => {
+  const allSigns = withMissingLetters(signs);
+  const filteredSigns = allSigns.filter((sign) => {
     const letter = labelToLetter(sign.label);
     return letter.toLowerCase().startsWith(searchLetter.toLowerCase());
   });
@@ -46,7 +62,6 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
   return (
     <header>
       <h1>{title}</h1>
-      <p>Note: ASL signs including motion are not included in this set</p>
 
       <form
         style={{
@@ -108,11 +123,15 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
                 gap: "4px",
               }}
             >
-              <SignImage
-                pixels={sign.pixels}
-                letter={letter}
-                showCaption={showCaptions}
-              />
+              {sign.librarySign ? (
+                <AnimatedSign sign={sign.librarySign} size={90} square showCaption={showCaptions} />
+              ) : (
+                <SignImage
+                  pixels={sign.pixels}
+                  letter={letter}
+                  showCaption={showCaptions}
+                />
+              )}
               {/* NEW: only logged-in users see the button */}
               {loggedIn && (
                 <LearnedToggle
