@@ -66,3 +66,45 @@ export async function deleteMyQuiz(id) {
   const row = await new Parse.Query(Quiz).get(id);
   return row.destroy();
 }
+
+
+// ---- quiz attempts (the "previous attempts" dropdown) ----
+// One row per finished quiz attempt, private to the user who took it.
+// Columns: user (Pointer to _User), quizId (String: "starter", "practice", or a
+// saved quiz's id), title (String), score (Number), total (Number)
+const QuizResult = Parse.Object.extend("QuizResult");
+
+// CREATE: save one finished attempt for the logged-in user
+export async function saveAttempt({ quizId, title, score, total }) {
+  const user = Parse.User.current();
+  if (!user) return null; // guests can take quizzes, but nothing is saved
+  const row = new QuizResult();
+  row.set("user", user);
+  row.set("quizId", quizId);
+  row.set("title", title);
+  row.set("score", score);
+  row.set("total", total);
+  const acl = new Parse.ACL(user);
+  acl.setPublicReadAccess(false);
+  acl.setPublicWriteAccess(false);
+  row.setACL(acl);
+  await row.save();
+  return row.id;
+}
+
+// READ: this user's attempts at one quiz, newest first
+export async function listAttempts(quizId, limit = 10) {
+  const user = Parse.User.current();
+  if (!user) return [];
+  const query = new Parse.Query(QuizResult);
+  query.equalTo("user", user);
+  query.equalTo("quizId", quizId);
+  query.descending("createdAt");
+  query.limit(limit);
+  return (await query.find()).map((r) => ({
+    id: r.id,
+    score: r.get("score"),
+    total: r.get("total"),
+    createdAt: r.createdAt,
+  }));
+}

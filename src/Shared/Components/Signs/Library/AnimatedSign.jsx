@@ -27,6 +27,44 @@ function Sprite({ pixels, name }) {
   return <canvas ref={ref} width={28} height={28} role="img" aria-label={name} className="sign-sprite" />;
 }
 
+// A looping clip that downloads and plays only while it is on screen, so a quiz
+// with many signs does not fetch or decode every video up front.
+function LazyClip({ src, poster, name, onError }) {
+  const ref = useRef(null);
+  // close enough to start downloading (always true in browsers that cannot observe)
+  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          video.play?.().catch(() => {}); // autoplay can be blocked; poster still shows
+        } else {
+          video.pause?.();
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    io.observe(video);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video
+      ref={ref}
+      src={near ? src : undefined}
+      poster={poster}
+      aria-label={name}
+      preload="none"
+      loop
+      muted
+      playsInline
+      onError={onError}
+    />
+  );
+}
+
 // The overlay uses the photo's own 240x180 coordinates so it lines up with it.
 function MotionPath({ d, paused }) {
   return (
@@ -70,14 +108,10 @@ export function AnimatedSign({ sign, pixels, size = 120, showCaption = true }) {
         style={{ width: size, height: Math.round(size * (clip ? 1.25 : 0.75)) }}
       >
         {playingClip && isVideo ? (
-          <video
+          <LazyClip
             src={clip}
             poster={sign.still}
-            aria-label={name}
-            autoPlay
-            loop
-            muted
-            playsInline
+            name={name}
             onError={() => {
               console.warn("Sign clip failed to load:", clip);
               setFailedSrc(clip);
@@ -87,6 +121,8 @@ export function AnimatedSign({ sign, pixels, size = 120, showCaption = true }) {
           <img
             src={src}
             alt={name}
+            loading="lazy"
+            decoding="async"
             onError={() => {
               console.warn("Sign image failed to load:", src);
               setFailedSrc(src);

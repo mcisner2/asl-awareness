@@ -23,5 +23,6 @@ Once you create an account, you automatically log into your account. You get the
 
 - `/quiz` plays the built-in quiz plus sign questions that use the animated library in `src/Shared/Components/Signs/Library/`.
 - The "Build a quiz with AI" widget (login required) calls the `generateQuiz` Cloud Code function in `cloud/`.
-- To deploy the backend: upload the files in `cloud/` to Back4App > Cloud Functions and set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`) under Server Settings > Environment Variables. The key must never be committed or exposed to the browser.
-- Test the validator with `node scripts/validate-quiz.test.mjs`.
+- To deploy the backend: upload the files in `cloud/` to Back4App > Cloud Functions and set the LLM variables under Server Settings > Environment Variables: `LLM_PROVIDER` (`grok`, `groq` or `gemini`) plus that provider's key (`XAI_API_KEY`, `GROQ_API_KEY` or `GEMINI_API_KEY`). Optionally `LLM_MODEL` (or `GEMINI_MODEL`) to force a model. Keys must never be committed or exposed to the browser.
+- Tests: `node scripts/validate-quiz.test.mjs`, `node scripts/llm-adapter.test.mjs`, `node scripts/learner-context.test.mjs`, and `node --test src/Shared/Components/*/*.test.js`.
+- To re-record a motion sign (J, Z): `scripts/make-clip.sh path/to/video.mov j` (needs `brew install ffmpeg`).

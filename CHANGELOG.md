@@ -7,6 +7,11 @@
 - `sign-to-letter` and `letter-to-sign` question types, with scoring on submit
 - AI quiz builder panel on the dashboard calling the Cloud Code function `generateQuiz` (Gemini); validated quizzes are saved privately to the user's account and added to their list
 - Refreshed styling: nav brand, cards, buttons, quiz and chat components
+- Feedback loop on the quiz dashboard: a "Recommended for you" card (weak signs with photos and one-click practice), a "Signs to review" box after each quiz, and an AI builder that tailors quizzes to the signs the user misses or has not learned (`cloud/learnerContext.js`, sign IDs only)
+- Profile page: compact "Signs you've learned" section listing learned and not-yet-learned signs
+- "Previous attempts" dropdown on each quiz card (date, score, best); each submitted attempt is saved to a private `QuizResult` class
+- LLM provider switch (`cloud/llm.js`, `cloud/openaiCompat.js`): Grok (xAI) or Groq, alongside Gemini, chosen with `LLM_PROVIDER`
+- Faster sign media: J/Z clips re-encoded (790 KB to 175 KB), clips load and play only when on screen, lazy photos, cache headers for `/signs/` in `vercel.json`
 - `cloud/` folder (Back4App Cloud Code) and `cloud/quiz.md`, the quiz spec fed to the LLM
 - `scripts/validate-quiz.test.mjs` for the quiz validator
 
