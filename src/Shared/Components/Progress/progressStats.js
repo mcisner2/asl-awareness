@@ -205,3 +205,22 @@ export function signResultsFromQuiz(questions, scored) {
   }
   return out;
 }
+
+// ---------- quiz history (for the profile page) ----------
+
+// Adds one finished quiz to the history and keeps only the newest `max`.
+// entry = { title, score, total, date }. Returns a NEW array.
+export function appendQuizHistory(history, entry, max = 20) {
+  return [...history, entry].slice(-max);
+}
+
+// The last n quizzes, newest first, each with a rounded percent.
+export function recentQuizzes(history, n = 5) {
+  return history
+    .slice(-n)
+    .reverse()
+    .map((h) => ({
+      ...h,
+      percent: h.total ? Math.round((h.score / h.total) * 100) : 0,
+    }));
+}

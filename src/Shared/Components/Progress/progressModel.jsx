@@ -1,12 +1,12 @@
 import Parse from "parse";
-import { dayKey, recordAnswers } from "./progressStats.js";
+import { appendQuizHistory, dayKey, recordAnswers } from "./progressStats.js";
 
 // Parse model for the "Progress" class: ONE row per user holding what they
 // have learned and how their quizzes have gone (see PLAN.md, data model).
 // All Parse calls for progress live here, so components never talk to Parse.
 //
 // Columns: user (Pointer to _User), signsLearned (Array), historyRead (Array),
-// quizzesTaken (Number), signStats (Object), studyDays (Array)
+// quizzesTaken (Number), signStats (Object), studyDays (Array), quizHistory (Array)
 const Progress = Parse.Object.extend("Progress");
 
 // Finds this user's row, or creates it with an owner-only ACL.
@@ -26,6 +26,7 @@ async function getOrCreateRow() {
     row.set("quizzesTaken", 0);
     row.set("signStats", {});
     row.set("studyDays", []);
+    row.set("quizHistory", []);
 
     // only this user can read or write their progress
     const acl = new Parse.ACL(user);
@@ -49,6 +50,7 @@ export async function getMyProgress() {
     quizzesTaken: row.get("quizzesTaken") || 0,
     signStats: row.get("signStats") || {},
     studyDays: row.get("studyDays") || [],
+    quizHistory: row.get("quizHistory") || [],
   };
 }
 
@@ -68,11 +70,23 @@ export async function setSignLearned(signId, learned) {
 }
 
 // UPDATE: save the results of ONE finished quiz.
-// results = [{ signId, correct }]. Call it once per quiz, when it ends.
-export async function recordQuizResults(results) {
+// results = [{ signId, correct }]. quiz = { title, score, total } (optional) adds
+// the quiz to the history shown on the profile. Call it once per quiz.
+export async function recordQuizResults(results, quiz = null) {
   const row = await getOrCreateRow();
   const stats = recordAnswers(row.get("signStats") || {}, results);
   row.set("signStats", stats);
+  if (quiz) {
+    row.set(
+      "quizHistory",
+      appendQuizHistory(row.get("quizHistory") || [], {
+        title: quiz.title,
+        score: quiz.score,
+        total: quiz.total,
+        date: new Date().toISOString(),
+      })
+    );
+  }
   row.set("quizzesTaken", (row.get("quizzesTaken") || 0) + 1);
   row.addUnique("studyDays", dayKey());
   await row.save();
@@ -80,3 +94,10 @@ export async function recordQuizResults(results) {
 }
 
 // TODO: add markHistoryRead(id) so reading the timeline counts toward progress.
+export async function markHistoryRead(id) {
+  const row = await getOrCreateRow();
+  row.addUnique("historyRead", id);
+  row.addUnique("studyDays", dayKey());
+  await row.save();
+  return row.get("historyRead");
+}

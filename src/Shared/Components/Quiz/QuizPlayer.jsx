@@ -7,7 +7,7 @@ import { Link, useParams } from "react-router-dom";
 import starterQuiz from "@/Misc/Features/Quiz/starterQuiz.json";
 import { AnimatedSign } from "../Signs/Library/AnimatedSign.jsx";
 import { scoreQuiz, shuffled, signsById } from "./quizEngine.js";
-import { getMyQuiz, saveAttempt } from "./quizModel.jsx";
+import { getMyQuiz } from "./quizModel.jsx";
 import Credits from "../Signs/Library/Credits.jsx";
 // NEW: save per-sign results to the user's progress, and build practice quizzes
 import { checkUser } from "../Authentication/authService.jsx";
@@ -60,10 +60,6 @@ export default function QuizPlayer({ signs = [] }) {
   };
   const choose = (q, value) => setAnswers({ ...answers, [q.id]: value });
   const answered = Object.keys(answers).length;
-  // signs answered wrong in this attempt (sign questions only), without repeats
-  const missed = result
-    ? [...new Set(signResultsFromQuiz(quiz.questions, result).filter((r) => !r.correct).map((r) => r.signId))]
-    : [];
 
   return (
     <main className="quiz-player">
@@ -79,13 +75,11 @@ export default function QuizPlayer({ signs = [] }) {
           // NEW: logged-in users get per-sign results saved for the progress page.
           // A failed save never stops the score from showing.
           if (checkUser()) {
-            // one private record per attempt, for the "Previous attempts" dropdown
-            saveAttempt({ quizId, title: quiz.title, score: scored.score, total: scored.total }).catch(() =>
-              setSaveNote("Your score could not be saved to your attempt history.")
-            );
-            recordQuizResults(signResultsFromQuiz(quiz.questions, scored)).catch(() =>
-              setSaveNote("Your score could not be saved to your progress.")
-            );
+            recordQuizResults(signResultsFromQuiz(quiz.questions, scored), {
+              title: quiz.title,
+              score: scored.score,
+              total: scored.total,
+            }).catch(() => setSaveNote("Your score could not be saved to your progress."));
           }
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}
@@ -96,21 +90,6 @@ export default function QuizPlayer({ signs = [] }) {
           </p>
         )}
         {saveNote && <p role="alert">{saveNote}</p>}
-        {missed.length > 0 && (
-          <section className="review-box" aria-labelledby="review-heading">
-            <h2 id="review-heading">Signs to review</h2>
-            <p className="muted">You missed these. They'll show up first in your next practice quiz.</p>
-            <ul className="weak-signs">
-              {missed.map((id) => (
-                <li key={id}>
-                  {signsById[id] && <AnimatedSign sign={signsById[id]} size={84} showCaption={false} />}
-                  <strong>{signsById[id]?.label ?? id}</strong>
-                </li>
-              ))}
-            </ul>
-            <Link to="/quiz/practice" className="btn">Practice these signs</Link>
-          </section>
-        )}
 
         {questions.map((q, n) => {
           const r = result?.results.find((x) => x.id === q.id);

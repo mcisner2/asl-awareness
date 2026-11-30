@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import { getCurrentUser } from "../Authentication/authService.jsx";
 import { updateProfile, changePassword } from "./profileModel.jsx";
 import LearnedHistory from "./LearnedHistory.jsx";
+import ProfileSummary from "./ProfileSummary.jsx";
 
 // Protected page for /profile: edit name, email (also the username),
 // and password.
@@ -46,6 +47,8 @@ export default function ProfilePage() {
   return (
     <section>
       <h2>Profile</h2>
+      <ProfileSummary />
+
       <form onSubmit={handleSave} className="form-stack">
         <label>First name <input value={firstName} required
           onChange={(e) => setFirstName(e.target.value)} /></label>

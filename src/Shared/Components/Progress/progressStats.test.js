@@ -150,3 +150,31 @@ test("pickReviewSigns with jitter still returns n ids and keeps weak signs first
     assert.equal(picked[0], "a"); // weak always outranks never-seen, jitter or not
   }
 });
+
+// ---------- quiz history ----------
+import { appendQuizHistory, recentQuizzes } from "./progressStats.js";
+
+test("appendQuizHistory adds an entry, caps the length, and does not mutate", () => {
+  const start = [{ title: "a", score: 1, total: 2, date: "1" }];
+  const next = appendQuizHistory(start, { title: "b", score: 2, total: 2, date: "2" });
+  assert.equal(next.length, 2);
+  assert.equal(start.length, 1);
+  let h = [];
+  for (let i = 0; i < 25; i += 1) h = appendQuizHistory(h, { title: `q${i}`, score: 1, total: 1, date: String(i) });
+  assert.equal(h.length, 20);
+  assert.equal(h[0].title, "q5"); // the 5 oldest were dropped
+  assert.equal(h[19].title, "q24");
+});
+
+test("recentQuizzes returns the newest first with a percent", () => {
+  const history = [
+    { title: "one", score: 1, total: 4, date: "1" },
+    { title: "two", score: 3, total: 4, date: "2" },
+    { title: "three", score: 8, total: 8, date: "3" },
+  ];
+  const r = recentQuizzes(history, 2);
+  assert.deepEqual(r.map((q) => q.title), ["three", "two"]);
+  assert.deepEqual(r.map((q) => q.percent), [100, 75]);
+  assert.deepEqual(recentQuizzes([], 5), []);
+  assert.equal(recentQuizzes([{ title: "x", score: 0, total: 0, date: "1" }])[0].percent, 0);
+});

@@ -1,5 +1,5 @@
 import Parse from "parse";
-import { makeRoomName, joinWindow } from "./Jitsi.js";
+import { makeRoomName, joinWindow } from "./jitsi.js";
 import { hostLabel } from "./meetupRules.js";
 
 // Parse model for meet-ups. All Parse calls for this feature live here, so
@@ -7,7 +7,7 @@ import { hostLabel } from "./meetupRules.js";
 //
 // "Meetup" columns: title (String), description (String), startsAt (Date),
 //   durationMin (Number), level (String), roomName (String),
-//   host (Pointer to _User), hostName (String)
+//   host (Pointer to _User), hostName (String), hidden (Boolean)
 // "MeetupReport" columns: meetup (Pointer to Meetup), reporter (Pointer to _User),
 //   reason (String)
 const Meetup = Parse.Object.extend("Meetup");
@@ -68,6 +68,8 @@ export async function listUpcomingMeetups() {
   const query = new Parse.Query(Meetup);
   // the longest meet-up is 90 minutes, so anything older than 3 hours is over
   query.greaterThan("startsAt", new Date(now.getTime() - 3 * 60 * 60 * 1000));
+  // a meet-up reported by 2 different people is hidden until a moderator looks
+  query.notEqualTo("hidden", true);
   query.ascending("startsAt");
   query.limit(50);
 
@@ -96,5 +98,6 @@ export async function reportMeetup(meetupId, reason) {
   return report.save();
 }
 
-// TODO: enforce hostName and roomName on the server with a Cloud Code
-// beforeSave trigger, so a modified browser cannot save someone else's name.
+// The server re-checks everything this file sends (see cloud/meetups.js): it
+// sets the host, host name, and room name itself, validates the fields, and
+// limits how many meet-ups one person can schedule in a day.
