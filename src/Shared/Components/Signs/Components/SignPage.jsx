@@ -64,6 +64,7 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
       <h1>{title}</h1>
 
       <form
+        className="sign-filters"
         style={{
           display: "flex",
           flexWrap: "wrap",
@@ -108,29 +109,17 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
       {/* NEW: shows a message if loading or saving progress fails */}
       {error && <p role="alert">{error}</p>}
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
+      <div className={`sign-grid ${showCaptions ? "" : "hide-captions"}`}>
         {sortedSigns.map((sign) => {
           const letter = labelToLetter(sign.label);
           const signId = signIdForLetter(letter);
           return (
             // NEW: each sign sits in a small column so its button goes under it
-            <div
-              key={sign.label}
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: "4px",
-              }}
-            >
+            <div key={sign.label} className="sign-tile">
               {sign.librarySign ? (
-                <AnimatedSign sign={sign.librarySign} size={90} square showCaption={showCaptions} />
+                <AnimatedSign sign={sign.librarySign} size={90} square showCaption />
               ) : (
-                <SignImage
-                  pixels={sign.pixels}
-                  letter={letter}
-                  showCaption={showCaptions}
-                />
+                <SignImage pixels={sign.pixels} letter={letter} showCaption />
               )}
               {/* NEW: only logged-in users see the button */}
               {loggedIn && (
