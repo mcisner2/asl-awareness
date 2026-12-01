@@ -8,6 +8,8 @@ const path = require("path");
 const { generate } = require("./llm");
 const { validateQuiz, MAX_QUESTIONS } = require("./validateQuiz");
 const { learnerNote } = require("./learnerContext");
+const { learnerNote } = require("./learnerContext");
+require("./meetups.js"); // meet-up moderation triggers (beforeSave / afterSave)
 
 // If quiz.md was not uploaded, still register the function (so it does not
 // show up as "Invalid function") and log a clear warning instead of crashing.
