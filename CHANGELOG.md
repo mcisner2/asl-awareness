@@ -2,6 +2,7 @@
 
 ## [Unreleased] - Sprint 1 (Marcos)
 ### Added
+- Signs page: loads instantly from the bundled sign data (the database copy refreshes it in the background), fixed-size tiles so marking a sign learned or hiding captions never shifts the layout, and spacing in the filter row
 - Sign library (`signLibrary.json`, A-Z) with real photos in `public/signs/` (from Wikimedia Commons, CC BY-SA 3.0, credited in `public/signs/CREDITS.md` and on the quiz pages); J and Z show the starting handshape photo with an animated motion path drawn over it. `AnimatedSign` has a pause control and honors reduced-motion
 - Login-only quiz dashboard at `/quiz` listing the starter quiz and the user's saved quizzes; each opens at `/quiz/:quizId`
 - `sign-to-letter` and `letter-to-sign` question types, with scoring on submit

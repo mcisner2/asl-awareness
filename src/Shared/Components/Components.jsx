@@ -7,6 +7,8 @@ import Navigation from "@/Shared/Components/Main/Navigation.jsx";
 import { SignPage } from "./Signs/Components/SignPage.jsx";
 import { HistoryList } from "./History/Components/HistoryList.jsx";
 import { getAllSigns } from "./Signs/Models/signModel.jsx";
+// the same 24 signs, bundled with the app so the Signs page can show instantly
+import bundledSigns from "./Signs/signData.json";
 import AuthModule from "./Authentication/auth.jsx";
 import AuthRegister from "./Authentication/authRegister.jsx";
 import AuthLogin from "./Authentication/authLogin.jsx";
@@ -28,26 +30,19 @@ function RequireUser({ children }) {
 }
 
 export default function Components() {
-  const [signs, setSigns] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  // Start with the bundled signs so the page appears instantly instead of
+  // waiting on the network. The database copy replaces it as soon as it arrives
+  // (it is the source of truth); if the database is slow or down, the bundled
+  // signs simply stay.
+  const [signs, setSigns] = useState(bundledSigns);
 
-  // load signs asynchronously through the Parse model
   useEffect(() => {
     getAllSigns()
-      .then(setSigns)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      .then((rows) => {
+        if (rows.length > 0) setSigns(rows);
+      })
+      .catch(() => {}); // keep showing the bundled signs
   }, []);
-
-  // the signs route shows loading pagebefore the page renders
-  const signsElement = loading ? (
-    <p role="status">Loading signs...</p>
-  ) : error ? (
-    <p role="alert">Could not load signs: {error}</p>
-  ) : (
-    <SignPage signs={signs} />
-  );
 
   // Routing is initialized here with <Router>; each <Route> maps one
   // address to one component.
@@ -55,7 +50,7 @@ export default function Components() {
     <Router>
       <Navigation />
       <Routes>
-        <Route path="/" element={signsElement} />
+        <Route path="/" element={<SignPage signs={signs} />} />
         <Route path="/quiz" element={<RequireUser><QuizDashboard /></RequireUser>} />
         <Route path="/quiz/:quizId" element={<RequireUser><QuizPlayer signs={signs} /></RequireUser>} />
         {/* NEW: /quiz/practice is handled by the /quiz/:quizId route above */}
