@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
 import Navigation from "@/Shared/Components/Main/Navigation.jsx";
+import HomePage from "./Home/HomePage.jsx";
 import { SignPage } from "./Signs/Components/SignPage.jsx";
 import { HistoryList } from "./History/Components/HistoryList.jsx";
 import { getAllSigns } from "./Signs/Models/signModel.jsx";
@@ -50,7 +51,9 @@ export default function Components() {
     <Router>
       <Navigation />
       <Routes>
-        <Route path="/" element={<SignPage signs={signs} />} />
+        {/* NEW: "/" is the home page; the signs directory moved to "/signs" */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/signs" element={<SignPage signs={signs} />} />
         <Route path="/quiz" element={<RequireUser><QuizDashboard /></RequireUser>} />
         <Route path="/quiz/:quizId" element={<RequireUser><QuizPlayer signs={signs} /></RequireUser>} />
         {/* NEW: /quiz/practice is handled by the /quiz/:quizId route above */}

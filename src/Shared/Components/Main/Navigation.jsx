@@ -3,7 +3,6 @@
 
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { checkUser } from "@/Shared/Components/Authentication/authService.jsx";
-import ThemeToggle from "@/Shared/ThemeToggle.jsx";
 
 export default function Navigation() {
   // Reading the location makes this component re-render on every page
@@ -15,11 +14,11 @@ export default function Navigation() {
 
   return (
     <nav aria-label="Main">
-      {/* the logo links home; its alt text is the site name for screen readers */}
+      {/* the logo links to the home page; its alt text is the site name for screen readers */}
       <Link to="/" className="brand">
         <img src="/logo-nav.png" alt="ASL Awareness, home" className="brand-logo" height="40" />
       </Link>
-      <NavLink to="/">Signs</NavLink>
+      <NavLink to="/signs">Signs</NavLink>
       <NavLink to="/history">History</NavLink>
 
       {/* Logged-in users see their account and profile links. Logged-out
@@ -35,9 +34,6 @@ export default function Navigation() {
       ) : (
         <NavLink to="/auth">Login / Register</NavLink>
       )}
-
-      {/* light / dark switch (remembered in the browser) */}
-      <ThemeToggle />
     </nav>
   );
 }

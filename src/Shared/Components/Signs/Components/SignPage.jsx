@@ -14,15 +14,21 @@ import { AnimatedSign } from "../Library/AnimatedSign.jsx";
 import { useLearned, signIdForLetter } from "../../Progress/useLearned.jsx";
 import { LearnedToggle } from "../../Progress/LearnedToggle.jsx";
 
-// Adds a library entry for every letter the database set is missing. Each one
-// gets the same numeric label (A = 0 ... Z = 25) as the database signs, so
-// searching and sorting treat it like any other letter.
-function withMissingLetters(signs) {
+// Every letter has a clear photo (or, for J and Z and any letter with a
+// recorded clip, a video) in the sign library. This gives each database sign its
+// library entry so the directory shows that instead of the 28x28 pixel image,
+// which is kept only as a last-resort fallback. Letters the database set is
+// missing (J, Z) are added with the same numeric label (A = 0 ... Z = 25), so
+// searching and sorting treat them like any other letter.
+const libraryByLetter = new Map(library.map((entry) => [entry.label, entry]));
+
+function withLibrary(signs) {
   const have = new Set(signs.map((s) => s.label));
+  const matched = signs.map((s) => ({ ...s, librarySign: libraryByLetter.get(labelToLetter(s.label)) }));
   const extra = library
     .map((entry) => ({ label: entry.label.charCodeAt(0) - 65, librarySign: entry }))
     .filter((s) => !have.has(s.label));
-  return [...signs, ...extra];
+  return [...matched, ...extra];
 }
 
 // construct page here with title and signs
@@ -43,7 +49,7 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
 
   // Filter the signs down to the ones matching the typed text.
   // Case-insensitive, since .toLowerCase() is used.
-  const allSigns = withMissingLetters(signs);
+  const allSigns = withLibrary(signs);
   const filteredSigns = allSigns.filter((sign) => {
     const letter = labelToLetter(sign.label);
     return letter.toLowerCase().startsWith(searchLetter.toLowerCase());
@@ -61,20 +67,7 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
   // Map over the sorted signs to render one SignImage per sign
   return (
     <header>
-      {/* intro banner (styles: .hero in theme.css). It is the page's h1, so the
-          directory below uses an h2. */}
-      <section className="hero hero-top" aria-labelledby="hero-heading">
-        <h1 id="hero-heading">Learn the ASL alphabet, one sign at a time.</h1>
-        <p>
-          Watch each fingerspelled letter, mark the ones you know, then practice
-          with a quiz or meet other learners.
-        </p>
-        <a className="btn" href="#sign-directory">
-          Browse the signs
-        </a>
-      </section>
-
-      <h2 id="sign-directory">{title}</h2>
+      <h1>{title}</h1>
 
       <form
         className="sign-filters"
@@ -130,7 +123,7 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
             // NEW: each sign sits in a small column so its button goes under it
             <div key={sign.label} className="sign-tile">
               {sign.librarySign ? (
-                <AnimatedSign sign={sign.librarySign} size={90} square showCaption />
+                <AnimatedSign sign={sign.librarySign} pixels={sign.pixels} size={140} square showCaption />
               ) : (
                 <SignImage pixels={sign.pixels} letter={letter} showCaption />
               )}

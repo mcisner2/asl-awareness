@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   blockUser,
   getContactNote,
@@ -42,19 +42,24 @@ export default function ConnectionsSection() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      const [connections, savedNote] = await Promise.all([listConnections(), getContactNote()]);
-      setData(connections);
-      setNote(savedNote);
-    } catch (err) {
-      setError(err.message);
-    }
-  }, []);
-
+  // load once when the section appears. The state is set inside the promise
+  // callbacks (not directly in the effect), and "cancelled" stops updates if
+  // the page is left before the answer arrives.
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    Promise.all([listConnections(), getContactNote()])
+      .then(([connections, savedNote]) => {
+        if (cancelled) return;
+        setData(connections);
+        setNote(savedNote);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const run = async (action, done) => {
     setBusy(true);

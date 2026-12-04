@@ -40,7 +40,7 @@ export default function LearnedHistory() {
       <Group title="Learned" signs={learned} empty="No signs marked as learned yet." />
       <Group title="Not learned yet" signs={notLearned} empty="You've learned every sign. Nice work." />
       <p className="muted">
-        Mark signs as learned on the <Link to="/">Signs page</Link>.
+        Mark signs as learned on the <Link to="/signs">Signs page</Link>.
       </p>
     </section>
   );
