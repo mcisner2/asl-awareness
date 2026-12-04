@@ -3,9 +3,10 @@ import { Navigate } from "react-router-dom";
 import { getCurrentUser } from "../Authentication/authService.jsx";
 import { updateProfile, changePassword } from "./profileModel.jsx";
 import LearnedHistory from "./LearnedHistory.jsx";
+import ConnectionsSection from "../Connections/ConnectionsSection.jsx";
 
 // Protected page for /profile: edit name, email (also the username),
-// and password.
+// and password, see learned signs, and manage connections.
 export default function ProfilePage() {
   const user = getCurrentUser();
   const [firstName, setFirstName] = useState(user?.get("firstName") ?? "");
@@ -66,6 +67,7 @@ export default function ProfilePage() {
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
       <LearnedHistory />
+      <ConnectionsSection />
     </section>
   );
 }

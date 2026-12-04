@@ -1,0 +1,214 @@
+/* theme.css
+   A modern navy-and-gold look inspired by nd.edu. Loaded AFTER index.css (see
+   main.jsx), so it only overrides what index.css set: every class name that
+   components already use keeps working. Colors live in variables at the top.
+   Light/dark follows the visitor's system, and the ThemeToggle button (sets
+   data-theme on <html>) lets them choose. */
+
+:root {
+  --bg: #ffffff;
+  --band: #f2f4f7;
+  --surface: #ffffff;
+  --text: #14202e;
+  --muted: #46556a;
+  --primary: #0c2340;        /* navy: buttons, links */
+  --primary-hover: #c99700;  /* gold: hover fill */
+  --on-primary: #ffffff;
+  --on-hover: #081629;
+  --accent: #eaeff6;
+  --border: #d3dae3;
+  --danger: #b3261e;
+  --gold: #c99700;
+  --focus: #0c2340;
+  --nav-bg: #081629;
+  --nav-text: #ffffff;
+  --radius: 4px;
+  --shadow: none;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #081629;
+    --band: #0b1d33;
+    --surface: #102740;
+    --text: #e9eef5;
+    --muted: #aab6c6;
+    --primary: #e0b23a;
+    --primary-hover: #f2cb62;
+    --on-primary: #081629;
+    --accent: #16314f;
+    --border: #27405c;
+    --danger: #ff8a80;
+    --focus: #e0b23a;
+    --nav-bg: #050f1e;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #081629;
+  --band: #0b1d33;
+  --surface: #102740;
+  --text: #e9eef5;
+  --muted: #aab6c6;
+  --primary: #e0b23a;
+  --primary-hover: #f2cb62;
+  --on-primary: #081629;
+  --accent: #16314f;
+  --border: #27405c;
+  --danger: #ff8a80;
+  --focus: #e0b23a;
+  --nav-bg: #050f1e;
+  color-scheme: dark;
+}
+
+/* ---------- type ---------- */
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h1 { font-size: clamp(2rem, 4.5vw, 3rem); }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+h3 { font-size: 1.35rem; }
+h4 { font-size: 1.05rem; margin: 1rem 0 0.4rem; }
+section > p, article > p { max-width: 68ch; }
+::selection { background: var(--gold); color: #081629; }
+
+/* links: navy (or gold in dark mode) with a gold underline */
+a { text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+a:hover { color: var(--primary); text-decoration-color: var(--text); }
+
+/* a focus ring that has enough contrast on every background */
+:focus-visible { outline-color: var(--focus); }
+nav[aria-label="Main"] :focus-visible,
+footer :focus-visible,
+.hero :focus-visible { outline-color: #ffffff; }
+
+/* ---------- full-width navy bars: navigation and footer ---------- */
+nav[aria-label="Main"],
+footer {
+  background: var(--nav-bg);
+  color: var(--nav-text);
+  box-shadow: 0 0 0 100vmax var(--nav-bg);
+  clip-path: inset(0 -100vmax);
+}
+
+nav[aria-label="Main"] {
+  border-bottom: 0;
+  margin-bottom: 2rem;
+  padding: 0.75rem 0;
+  gap: 0.15rem;
+}
+.brand-logo { filter: none; } /* the white logo sits on navy in both themes */
+
+nav[aria-label="Main"] a {
+  color: var(--nav-text);
+  border-radius: 0;
+  padding: 0.5rem 0.85rem;
+  text-decoration: none;
+}
+nav[aria-label="Main"] a:hover { background: transparent; box-shadow: inset 0 -3px 0 rgba(255, 255, 255, 0.55); }
+nav[aria-label="Main"] a.active { background: transparent; color: var(--nav-text); box-shadow: inset 0 -3px 0 var(--gold); }
+nav[aria-label="Main"] a.brand,
+nav[aria-label="Main"] a.brand:hover { box-shadow: none; padding-left: 0; }
+
+footer {
+  margin-top: 3rem;
+  padding: 2rem 0;
+  border-top: 0;
+  color: #c4cfdd;
+}
+footer a { color: #ffffff; }
+footer a:hover { color: #ffffff; text-decoration-color: #ffffff; }
+
+/* ---------- buttons ---------- */
+button, .btn {
+  border-radius: 2px;
+  font-weight: 600;
+  padding: 0.6rem 1.15rem;
+  transition: background 0.15s, color 0.15s;
+}
+button:hover:not(:disabled), .btn:hover {
+  background: var(--primary-hover);
+  color: var(--on-hover);
+}
+.btn-secondary { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+button.btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; filter: brightness(0.92); }
+button.btn-link-danger:hover:not(:disabled) { background: transparent; color: var(--danger); }
+
+/* the light/dark switch that sits in the navigation bar */
+nav button.theme-toggle {
+  background: transparent;
+  color: var(--nav-text);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}
+nav button.theme-toggle:hover:not(:disabled) { background: var(--primary-hover); color: var(--on-hover); border-color: transparent; }
+
+/* ---------- cards: flat, square-ish, no shadow ---------- */
+article, fieldset { border-radius: var(--radius); box-shadow: none; }
+.quiz-card:hover { transform: none; border-color: var(--gold); }
+.badge { text-transform: none; letter-spacing: 0; font-size: 0.8rem; }
+
+/* ---------- hero and card grid (for the home page) ---------- */
+/* Usage:  <section className="hero" style={{ "--hero-image": "url(/hero.jpg)" }}>
+             <h1>...</h1><p>...</p><a className="btn" href="/signs">...</a></section> */
+.hero {
+  position: relative;
+  isolation: isolate;
+  margin: 0 0 2.5rem;
+  padding: clamp(3rem, 9vw, 6rem) 0;
+  color: #ffffff;
+  background-color: #081629;
+  background-image: var(--hero-image, none);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 0 0 100vmax #081629;
+  clip-path: inset(0 -100vmax);
+}
+.hero::before { /* keeps the text readable on top of a photo */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(8, 22, 41, 0.55);
+}
+.hero h1 { margin: 0 0 1rem; max-width: 18ch; color: #ffffff; }
+.hero p { max-width: 46ch; font-size: 1.15rem; color: #e3e9f1; }
+.hero .btn { background: var(--gold); color: #081629; }
+.hero .btn:hover { background: #ffffff; color: #081629; }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.5rem; margin: 1.5rem 0; }
+.card {
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.card:hover { border-color: var(--gold); }
+.card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+.card-body { padding: 1rem 1.25rem 1.25rem; }
+.card-body h3 { margin: 0 0 0.4rem; font-size: 1.25rem; }
+.card-body p { margin: 0; color: var(--muted); }
+
+/* a full-width tinted band to separate sections */
+.band {
+  background: var(--band);
+  padding: 2rem 0;
+  margin: 2rem 0;
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+
+/* ---------- meet-ups and connections ---------- */
+.meetup-people { margin: 0.75rem 0 0; }
+.meetup-people ul, .connections ul { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.5rem; }
+.meetup-people li, .connections li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem;
+  padding: 0.55rem 0.8rem; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.meetup-people button, .connections li button { padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+.connections { margin-top: 2.5rem; }

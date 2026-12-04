@@ -3,6 +3,7 @@
 
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { checkUser } from "@/Shared/Components/Authentication/authService.jsx";
+import ThemeToggle from "@/Shared/ThemeToggle.jsx";
 
 export default function Navigation() {
   // Reading the location makes this component re-render on every page
@@ -34,6 +35,9 @@ export default function Navigation() {
       ) : (
         <NavLink to="/auth">Login / Register</NavLink>
       )}
+
+      {/* light / dark switch (remembered in the browser) */}
+      <ThemeToggle />
     </nav>
   );
 }

@@ -6,6 +6,22 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ASL Awareness Project</title>
+
+    <!-- heading font used by src/theme.css -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- apply a saved light/dark choice before the page paints, so it never flashes -->
+    <script>
+      try {
+        var t = localStorage.getItem("asl-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

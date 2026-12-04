@@ -61,7 +61,20 @@ export function SignPage({ title = "ASL Directory", signs = [] }) {
   // Map over the sorted signs to render one SignImage per sign
   return (
     <header>
-      <h1>{title}</h1>
+      {/* intro banner (styles: .hero in theme.css). It is the page's h1, so the
+          directory below uses an h2. */}
+      <section className="hero hero-top" aria-labelledby="hero-heading">
+        <h1 id="hero-heading">Learn the ASL alphabet, one sign at a time.</h1>
+        <p>
+          Watch each fingerspelled letter, mark the ones you know, then practice
+          with a quiz or meet other learners.
+        </p>
+        <a className="btn" href="#sign-directory">
+          Browse the signs
+        </a>
+      </section>
+
+      <h2 id="sign-directory">{title}</h2>
 
       <form
         className="sign-filters"

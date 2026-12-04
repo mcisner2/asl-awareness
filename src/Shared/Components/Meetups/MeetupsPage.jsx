@@ -7,11 +7,13 @@ import {
 } from "./meetupModel.jsx";
 import { jitsiUrl } from "./Jitsi.js";
 import { DURATIONS, LEVELS, validateMeetup } from "./meetupRules.js";
+import MeetupPeople from "./MeetupPeople.jsx";
 
 // MeetupsPage.jsx
 // /meetups: schedule a video meet-up and see the upcoming ones. For logged-in
 // users only (the route is wrapped in RequireUser). The video link is made by
-// the app and only shows from 15 minutes before the start.
+// the app and only shows from 15 minutes before the start. Each meet-up also
+// shows who is going, and people who are both part of it can connect.
 
 const EMPTY = { title: "", description: "", startsAt: "", durationMin: 60, level: LEVELS[0] };
 const when = (d) => d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -113,13 +115,17 @@ export default function MeetupsPage() {
         <summary>Meet-up guidelines</summary>
         <ul>
           <li>Be respectful. Everyone is here to learn and practice.</li>
-          <li>Do not share personal contact details or ask for them.</li>
+          <li>
+            Only share contact details with people you have connected with, and
+            only what you are comfortable with.
+          </li>
           <li>
             The call runs on Jitsi Meet, a third-party service, and anyone with
             the link can join. Use the call's own controls if you need to remove
             someone, and leave if you feel uncomfortable.
           </li>
           <li>Use the Report button on a meet-up if something is wrong.</li>
+          <li>Use Block on someone's name if they make you uncomfortable.</li>
           <li>
             Only a first name and last initial are shown. We cannot check who
             anyone is, so treat everyone as a stranger.
@@ -225,6 +231,8 @@ export default function MeetupsPage() {
                   Report
                 </button>
               )}
+
+              <MeetupPeople meetupId={m.id} isMine={m.isMine} />
             </article>
           );
         })

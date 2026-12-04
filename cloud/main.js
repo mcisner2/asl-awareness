@@ -1,5 +1,6 @@
 // main.js: Back4App Cloud Code entry point.
-// Upload the contents of this folder (main.js, llm.js, openaiCompat.js, gemini.js, validateQuiz.js,
+// Upload the contents of this folder (main.js, llm.js, openaiCompat.js, gemini.js,
+// validateQuiz.js, learnerContext.js, meetups.js, connectionRules.js, connections.js,
 // quiz.md) to Back4App > Cloud Functions. Set LLM_PROVIDER (grok | groq | gemini)
 // and that provider's key (XAI_API_KEY, GROQ_API_KEY, or GEMINI_API_KEY) in
 // Server Settings > Environment Variables.
@@ -9,6 +10,7 @@ const { generate } = require("./llm");
 const { validateQuiz, MAX_QUESTIONS } = require("./validateQuiz");
 const { learnerNote } = require("./learnerContext");
 require("./meetups.js"); // meet-up moderation triggers (beforeSave / afterSave)
+require("./connections.js"); // "I'm going" and member connections (cloud functions)
 
 // If quiz.md was not uploaded, still register the function (so it does not
 // show up as "Invalid function") and log a clear warning instead of crashing.
