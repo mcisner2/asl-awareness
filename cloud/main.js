@@ -1,7 +1,7 @@
 // main.js: Back4App Cloud Code entry point.
 // Upload the contents of this folder (main.js, llm.js, openaiCompat.js, gemini.js,
 // validateQuiz.js, learnerContext.js, meetups.js, connectionRules.js, connections.js,
-// quiz.md) to Back4App > Cloud Functions. Set LLM_PROVIDER (grok | groq | gemini)
+// live.js, quiz.md) to Back4App > Cloud Functions. Set LLM_PROVIDER (grok | groq | gemini)
 // and that provider's key (XAI_API_KEY, GROQ_API_KEY, or GEMINI_API_KEY) in
 // Server Settings > Environment Variables.
 const fs = require("fs");

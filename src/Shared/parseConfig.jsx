@@ -16,4 +16,10 @@ if (!appId || !jsKey) {
 
 Parse.initialize(appId, jsKey);
 Parse.serverURL = serverURL;
+
+// Live Query (instant updates). On Back4App this is wss://<your-subdomain>.b4a.io,
+// NOT the normal server address. Optional: without it the pages refresh every
+// 15 seconds instead of instantly.
+const liveQueryURL = import.meta.env.VITE_PARSE_LIVE_QUERY_URL;
+if (liveQueryURL) Parse.liveQueryServerURL = liveQueryURL;
 export default Parse;

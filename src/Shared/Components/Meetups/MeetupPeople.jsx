@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   blockUser,
   listAttendees,
@@ -11,7 +11,7 @@ import {
 // going. People who are both part of the meet-up (host or "I'm going") can send
 // each other a connection request. The attendee list loads only when opened.
 
-export default function MeetupPeople({ meetupId, isMine }) {
+export default function MeetupPeople({ meetupId, isMine, refreshKey = 0 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState(null); // { going, attendees }
   const [busy, setBusy] = useState(false);
@@ -25,6 +25,23 @@ export default function MeetupPeople({ meetupId, isMine }) {
       setError(err.message);
     }
   };
+
+  // a live change elsewhere on the page: reload the list, but only if it is open
+  const lastKey = useRef(refreshKey);
+  useEffect(() => {
+    if (lastKey.current === refreshKey) return undefined; // not a live change
+    lastKey.current = refreshKey;
+    if (!open) return undefined;
+    let cancelled = false;
+    listAttendees(meetupId)
+      .then((fresh) => {
+        if (!cancelled) setData(fresh);
+      })
+      .catch(() => {}); // the next change or the next open tries again
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey, open, meetupId]);
 
   const toggleOpen = async () => {
     const next = !open;
