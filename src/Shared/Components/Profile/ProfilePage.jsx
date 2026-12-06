@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
-import { getCurrentUser } from "../Authentication/authService.jsx";
+import { Navigate, useNavigate } from "react-router-dom";
+import { getCurrentUser, logoutUser } from "../Authentication/authService.jsx";
 import { updateProfile, changePassword } from "./profileModel.jsx";
 import LearnedHistory from "./LearnedHistory.jsx";
 import ConnectionsSection from "../Connections/ConnectionsSection.jsx";
 
-// Protected page for /profile: edit name, email (also the username),
-// and password, see learned signs, and manage connections.
+// Protected page for /profile (it also replaces the old My Account page):
+// a welcome and log out, edit name, email (also the username) and password,
+// see learned signs, and manage connections.
 export default function ProfilePage() {
+  const navigate = useNavigate();
   const user = getCurrentUser();
   const [firstName, setFirstName] = useState(user?.get("firstName") ?? "");
   const [lastName, setLastName] = useState(user?.get("lastName") ?? "");
@@ -16,8 +18,16 @@ export default function ProfilePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Not logged in: send them to the gateway, which shows "Unauthorized!"
-  if (!user) return <Navigate to="/home" replace />;
+  // Not logged in: send them to the login page
+  if (!user) return <Navigate to="/auth/login" replace />;
+
+  // greet by first name; fall back to the username (their email)
+  const name = user.get("firstName") || user.get("username");
+
+  const handleLogout = async () => {
+    await logoutUser();
+    navigate("/");
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -46,7 +56,14 @@ export default function ProfilePage() {
 
   return (
     <section>
-      <h2>Profile</h2>
+      <h2>Welcome, {name}!</h2>
+      <div className="button-row">
+        <button type="button" className="btn-secondary" onClick={handleLogout}>
+          Log out
+        </button>
+      </div>
+
+      <h3>Your details</h3>
       <form onSubmit={handleSave} className="form-stack">
         <label>First name <input value={firstName} required
           onChange={(e) => setFirstName(e.target.value)} /></label>

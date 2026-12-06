@@ -6,6 +6,7 @@ import {
   respondToConnection,
   saveContactNote,
 } from "./connectionModel.jsx";
+import { useLiveRefresh } from "../../useLiveRefresh.js";
 
 // ConnectionsSection.jsx
 // Section of the Profile page: answer connection requests, see your
@@ -60,6 +61,14 @@ export default function ConnectionsSection() {
       cancelled = true;
     };
   }, []);
+
+  // Live: when someone sends me a request, or answers or removes one, the
+  // server leaves me a LiveEvent and these lists reload right away.
+  useLiveRefresh(["LiveEvent"], () => {
+    listConnections()
+      .then(setData)
+      .catch(() => {}); // the next change or refresh tries again
+  });
 
   const run = async (action, done) => {
     setBusy(true);

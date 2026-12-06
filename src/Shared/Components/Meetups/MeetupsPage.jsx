@@ -8,6 +8,7 @@ import {
 import { jitsiUrl } from "./Jitsi.js";
 import { DURATIONS, LEVELS, validateMeetup } from "./meetupRules.js";
 import MeetupPeople from "./MeetupPeople.jsx";
+import { useLiveRefresh } from "../../useLiveRefresh.js";
 
 // MeetupsPage.jsx
 // /meetups: schedule a video meet-up and see the upcoming ones. For logged-in
@@ -27,6 +28,7 @@ export default function MeetupsPage() {
   const [formErrors, setFormErrors] = useState([]);
   const [saving, setSaving] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [liveTick, setLiveTick] = useState(0); // bumps on every live change
 
   // load the list, and again whenever reloadKey changes
   useEffect(() => {
@@ -53,6 +55,14 @@ export default function MeetupsPage() {
   }, []);
 
   const refresh = () => setReloadKey((k) => k + 1);
+
+  // Live: a new, changed or cancelled meet-up (Meetup), or someone answering one
+  // of my connection requests (LiveEvent), reloads the list and any open
+  // "who is going" lists right away.
+  const liveMode = useLiveRefresh(["Meetup", "LiveEvent"], () => {
+    refresh();
+    setLiveTick((t) => t + 1);
+  });
   const change = (field) => (e) => setValues({ ...values, [field]: e.target.value });
 
   const handleSubmit = async (e) => {
@@ -106,6 +116,9 @@ export default function MeetupsPage() {
   return (
     <section>
       <h2>Meet-ups</h2>
+      <p className="muted live-status" role="status">
+        {liveMode === "live" ? "\u25CF Live: new meet-ups and updates appear instantly." : "Updates every 15 seconds."}
+      </p>
       <p>
         Practice ASL or talk about Deaf culture over a video call with other
         people on this site.
@@ -232,7 +245,7 @@ export default function MeetupsPage() {
                 </button>
               )}
 
-              <MeetupPeople meetupId={m.id} isMine={m.isMine} />
+              <MeetupPeople meetupId={m.id} isMine={m.isMine} refreshKey={liveTick} />
             </article>
           );
         })

@@ -13,6 +13,7 @@
 //   ContactNote: userId (String), note (String)
 
 const rules = require("./connectionRules");
+const { notify, touchMeetup } = require("./live");
 
 const MASTER = { useMasterKey: true };
 const DAY = 24 * 60 * 60000;
@@ -96,7 +97,10 @@ Parse.Cloud.define("setRsvp", async (request) => {
   const existing = await query.first(MASTER);
 
   if (!going) {
-    if (existing) await existing.destroy(MASTER);
+    if (existing) {
+      await existing.destroy(MASTER);
+      await touchMeetup(meetup); // live: everyone's attendee list updates
+    }
     return { going: false };
   }
   if (existing || meetup.get("host")?.id === user.id) return { going: true };
@@ -113,6 +117,7 @@ Parse.Cloud.define("setRsvp", async (request) => {
     userId: user.id,
     name: rules.displayName(user.get("firstName"), user.get("lastName")),
   }).save(null, MASTER);
+  await touchMeetup(meetup); // live: everyone's attendee list updates
   return { going: true };
 });
 
@@ -185,6 +190,7 @@ Parse.Cloud.define("sendConnectionRequest", async (request) => {
     status: "pending",
     blockedBy: "",
   }).save(null, MASTER);
+  await notify(toId, "connection"); // live: it shows up for them right away
   return { ok: true };
 });
 
@@ -198,12 +204,16 @@ Parse.Cloud.define("respondToConnection", async (request) => {
   const problem = rules.checkAction({ row: plainRow(row), userId: user.id, action });
   if (problem) throw bad(problem);
 
+  const otherId = row.get("fromId") === user.id ? row.get("toId") : row.get("fromId");
   if (action === "accept") {
     row.set("status", "accepted");
     await row.save(null, MASTER);
   } else {
     await row.destroy(MASTER); // decline, cancel, remove, unblock
   }
+  // live: the other person's page updates. Unblocking stays silent, and so does
+  // blocking (see blockUser), so nobody learns they were blocked.
+  if (action !== "unblock") await notify(otherId, "connection");
   return { ok: true };
 });
 

@@ -466,3 +466,6 @@ figure canvas.sign-sprite { height: 90%; aspect-ratio: 1; border: 0; border-radi
 /* "Show letter captions" off: the captions are hidden but keep their space, so
    unchecking the box never moves the images or buttons. */
 .sign-grid.hide-captions figcaption { visibility: hidden; }
+
+/* live status line on pages that update instantly */
+.live-status { font-size: 0.85rem; margin: 0 0 0.75rem; }
