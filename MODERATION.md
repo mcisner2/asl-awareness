@@ -2,11 +2,10 @@
 
 Meet-ups let logged-in users find each other for video practice. We cannot
 verify who anyone is, so this page says who watches for problems and what they
-do. Fill in the names, then keep this file in the repo.
+do. 
 
 - **Moderator:** Elijah Jones
 - **Backup:** Marcos Cisneros
-- *(Confirm these two names with each other and with the instructor.)*
 
 ## What happens automatically (Cloud Code, `cloud/meetups.js`)
 
