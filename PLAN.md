@@ -1,56 +1,44 @@
-# ASL Awareness Project: Plan and Outcome
+# Project Plan
 
 Marcos Cisneros and Elijah Jones
 
-This records what we finished in release 0.4.0. The two core goals, an **AI quiz builder** and **quizzes with a sign library**, were both completed.
+## User stories
 
-## 1. User and developer stories finished
+- Make quizzes with AI
+- Take quizzes that use sign photos and videos
+- Take a starter quiz and see the score
+- See past quiz attempts
+- Track progress and practice weak signs
+- Make an account and edit a profile
+- Browse signs and ASL history
+- Schedule video meet-ups and report bad ones
+- RSVP to meet-ups and connect with other people
+- Deploy to Vercel from `main`
 
-| Story | Status |
-|---|---|
-| User builds quizzes via AI (React chat panel, Node Cloud Code, language model API) | Done |
-| User takes quizzes using a library of sign photos and videos (`quiz.md` guides the AI) | Done |
-| User takes a starter quiz and sees the score | Done |
-| Quiz attempts are saved and shown as previous attempts | Done |
-| Progress is stored per user, with practice quizzes for weak signs | Done |
-| User creates an account and manages a profile | Done |
-| User browses the ASL sign directory and history | Done |
-| User schedules video meet-ups, with reporting and moderation | Done |
-| Members RSVP to meet-ups and connect with each other | Done |
-| Developer deploys the site to Vercel from `main` | Done |
+## Choices we made
 
-## 2. Decisions
+- Vercel for hosting, since it deploys from GitHub.
+- Back4App Cloud Code for the server, so API keys stay out of the browser.
+- The AI model can be switched between Groq, Grok and Gemini. Gemini kept failing on the free plan.
+- Sign photos come from Wikimedia Commons (CC BY-SA 3.0). We filmed J and Z ourselves.
+- Pages refresh every 15 seconds. Live Query needed a payment card.
+- Jitsi Meet for video calls because it is free.
 
-| Decision | Choice | Why |
-|---|---|---|
-| Frontend host | Vercel | Deploys automatically from GitHub |
-| Backend | Back4App with Node Cloud Code | Keeps API keys off the browser and knows who is logged in |
-| AI model | Switchable: Groq, Grok or Gemini | Gemini calls kept failing on the free plan |
-| Sign media | Wikimedia Commons photos (CC BY-SA 3.0), with our own J and Z videos | Open license, and we found no suitable motion footage |
-| Live updates | Refresh every 15 seconds | Live Query required validating a payment card |
-| Video calls | Jitsi Meet | Free and needs only a link |
-
-## 3. Architecture
+## How it fits together
 
 ```
 React (Vercel)
   |-- Parse SDK -----------> Back4App database
-  |-- Parse.Cloud.run() ---> Cloud Code (Node) ---> language model API
+  |-- Parse.Cloud.run() ---> Cloud Code ---> AI model
   |-- link ----------------> Jitsi Meet
 ```
 
-For AI quizzes, Cloud Code requires login, limits requests per user, and validates every quiz so it cannot use signs outside the library.
+## Database classes
 
-## 4. Data (Parse classes)
-
-| Class | Holds |
-|---|---|
-| `Sign` | Letter and pixel data |
-| `Quiz` | A user's saved quizzes |
-| `QuizResult` | Score for each attempt |
-| `Progress` | Learned signs, per-sign results and study days |
-| `Meetup`, `MeetupReport` | Scheduled meet-ups and reports |
-| `MeetupRsvp`, `Connection`, `ContactNote` | Attendance and member connections (server access only) |
-| `LiveEvent` | Private "something changed" signals |
-
-Quizzes, attempts and progress are readable only by their owner.
+- `Sign`: letters and pixel data
+- `Quiz`: saved quizzes
+- `QuizResult`: scores for each attempt
+- `Progress`: learned signs and quiz results
+- `Meetup` and `MeetupReport`: meet-ups and reports
+- `MeetupRsvp`, `Connection` and `ContactNote`: who is going and who is connected
+- `LiveEvent`: used to signal updates
