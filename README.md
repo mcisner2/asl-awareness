@@ -2,40 +2,89 @@
 
 Marcos Cisneros and Elijah Jones
 
-## Description
+A web app that helps people learn American Sign Language (ASL) and about Deaf culture. Users can browse signs, take quizzes (including AI-built ones), track their progress and practice with others over video meet-ups.
 
-The ASL Awareness Project is a React and Vite web application designed to promote awareness and education about American Sign Language (ASL). The application includes an ASL sign browser, an ASL history timeline, awareness resources, educational content, and Parse-backed data models.
+**Live site:** https://sign-nd.vercel.app
 
-ASL sign images are displayed as 28×28 grayscale images rendered dynamically on an HTML canvas. Sign data is loaded asynchronously from a Parse (Back4App) backend and presented through a searchable, sortable interface. For the purpose of feature 5, we have added authentication and protected routes, which are proved to be working through our home page and user creation, login, and log out process
+## Built with
 
-# How to test 
+- **Frontend:** React, React Router and Vite, hosted on Vercel
+- **Backend:** Parse on Back4App, with Node Cloud Code
+- **AI:** a language model called from Cloud Code (Groq, Grok or Gemini)
+- **Video calls:** Jitsi Meet
 
-With the npm run dev command, you can navigate our Feature 5 work and test authentication wiht our login / register component. This will redirect you to two buttons that allow you to either login or create an account. We tested that this connects to Elijah's Back4App and actually creates a user in the database. 
+## Project layout
 
-Once you create an account, you automatically log into your account. You get the user component available to you to see info about your user account and also are displayed with the options to either redirect to the home page or log out of your account. We test the authenitication process where a user should be able to see their user profile vs when they log out and they don't have access to it anymore. 
+- `src/Shared/Components/`: one folder per feature (Signs, Quiz, Progress, Meetups and so on)
+- `cloud/`: server code for AI quizzes, meet-ups and connections
+- `public/`: sign photos, videos and logos
+- `scripts/`: tests and helper scripts
 
+## Run it locally
 
+1. Install Node 22 or 24, then run `npm install`.
+2. Copy `.env.example` to `.env.local` and add the Back4App App ID and JavaScript key.
+3. Run `npm run dev` and open http://localhost:5173.
 
+The backend is deployed separately: upload everything in `cloud/` to Back4App Cloud Code. For AI quizzes, set `LLM_PROVIDER` and that provider's API key (for example `GROQ_API_KEY`) in Back4App's environment variables. Never commit keys.
 
+## How to test each user story
 
+Test on the live site or locally. Most stories need an account: choose **Login / Register**. The connection story needs two accounts, so use a normal window and a private window.
 
-# Feature 6: animated sign quizzes and AI quiz builder
+### 1. Browse ASL signs
+1. Open **Signs**.
+2. Search for a letter and change the sort order.
+3. **Expected:** matching signs show, and J and Z play as videos.
 
-- `/quiz` plays the built-in quiz plus sign questions that use the animated library in `src/Shared/Components/Signs/Library/`.
-- The "Build a quiz with AI" widget (login required) calls the `generateQuiz` Cloud Code function in `cloud/`.
-- To deploy the backend: upload the files in `cloud/` to Back4App > Cloud Functions and set the LLM variables under Server Settings > Environment Variables: `LLM_PROVIDER` (`grok`, `groq` or `gemini`) plus that provider's key (`XAI_API_KEY`, `GROQ_API_KEY` or `GEMINI_API_KEY`). Optionally `LLM_MODEL` (or `GEMINI_MODEL`) to force a model. Keys must never be committed or exposed to the browser.
-- Tests: `node scripts/validate-quiz.test.mjs`, `node scripts/llm-adapter.test.mjs`, `node scripts/learner-context.test.mjs`, and `node --test src/Shared/Components/*/*.test.js`.
-- To re-record a motion sign (J, Z): `scripts/make-clip.sh path/to/video.mov j` (needs `brew install ffmpeg`).
+### 2. Read ASL history
+1. Open **History**.
+2. **Expected:** a list of history events appears.
 
+### 3. Create an account and manage a profile
+1. Register, then open **Profile**.
+2. Edit your name and save, then log out.
+3. **Expected:** your change is kept, and logged-out visitors are sent to the login page from private pages.
 
-# Live updates (Parse Live Query)
+### 4. Take quizzes with animated signs
+1. Open **Quiz** and choose **ASL Starter Quiz**.
+2. Answer the questions and submit.
+3. **Expected:** you see a score and any signs to review. Back on the dashboard, **Previous attempts** lists the result.
 
-Meet-ups, "who is going", and connection requests update for everyone without a refresh.
+### 5. Build a quiz with AI
+1. On **Quiz**, type a request such as "5 questions on letters A-F with signs".
+2. **Expected:** the new quiz is added to your list and can be taken.
 
-- **How it works:** the browser listens with Live Query (`src/Shared/useLiveRefresh.js`). Meet-ups are listened to directly. Connections and RSVPs are private, so after a change the server (`cloud/live.js`) leaves a tiny `LiveEvent` row that only the affected person can read (no names or private data), and their page reloads through the normal Cloud Code functions. Blocking is silent on purpose.
-- **Without setup it still works:** pages re-check every 15 seconds. The Meet-ups page says "Live" when instant updates are on.
-- **To turn instant updates on:**
-  1. Back4App > Server Settings > **Web Hosting and Live Query**: activate Web Hosting (pick a subdomain), activate **Live Query**, and select the classes **Meetup** and **LiveEvent**. (Create an empty `LiveEvent` class first so it appears in the list.)
-  2. `LiveEvent` class permissions: Authenticated users get **Find** and **Get** only, nothing else.
-  3. Add `VITE_PARSE_LIVE_QUERY_URL=wss://<your-subdomain>.b4a.io` to `.env.local` and to Vercel's Environment Variables, then redeploy.
-  4. Upload `cloud/live.js` with the rest of `cloud/` (`connections.js` requires it).
+### 6. Track progress and practice weak signs
+1. On **Signs**, mark a few signs as learned.
+2. Take a quiz and miss some on purpose.
+3. Open **Progress**, then choose **Practice these signs**.
+4. **Expected:** your numbers update, and the practice quiz includes the signs you missed.
+
+### 7. Schedule and join video meet-ups
+1. Open **Meet-ups** and schedule one at least 5 minutes ahead.
+2. **Expected:** it appears under upcoming meet-ups, and other users see it within about 15 seconds. The video link shows 15 minutes before the start.
+
+### 8. Connect with other members
+1. With two accounts, open the same meet-up. The second user chooses **Who is going**, then **I'm going**.
+2. One user chooses **Connect** next to the other's name.
+3. The other user opens **Profile** and chooses **Accept**.
+4. **Expected:** both users see the connection, without reloading, within about 15 seconds.
+
+### 9. Deploy to Vercel (developer)
+1. Push or merge to `main`.
+2. **Expected:** Vercel builds automatically, and the live site updates when the deployment shows **Ready**.
+
+## Automated tests
+
+```
+node --test scripts/*.test.mjs src/Shared/Components/*/*.test.js
+npm run lint
+npm run build
+```
+
+## More information
+
+- [CHANGELOG.md](CHANGELOG.md): release history
+- [MODERATION.md](MODERATION.md): how meet-up reports are handled
+- [public/signs/CREDITS.md](public/signs/CREDITS.md): sign photo credits
