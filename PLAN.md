@@ -10,9 +10,9 @@ Marcos
 3. Save quiz progress and attempts
 
 Elijah
-1. Read the ASL history page
-2. Use a polished interface
-3. Meet other people over Jitsi video calls
+1. Create the ASL history page
+2. Create a polished interface
+3. Create feature to meet other people over Jitsi video calls
 
 ## Choices we made
 
@@ -20,21 +20,11 @@ Elijah
 - Back4App Cloud Code for the server, so API keys stay out of the browser.
 - The AI model can be switched between Groq, Grok and Gemini. Gemini kept failing on the free plan.
 - Sign photos come from Wikimedia Commons (CC BY-SA 3.0). We filmed J and Z ourselves.
-- Pages refresh every 15 seconds. Live Query needed a payment card.
+- Pages refresh every 15 seconds.
 - Jitsi Meet for video calls because it is free.
-
-## How it fits together
-
-```
-React (Vercel)
-  |-- Parse SDK -----------> Back4App database
-  |-- Parse.Cloud.run() ---> Cloud Code ---> AI model
-  |-- link ----------------> Jitsi Meet
-```
 
 ## Database classes
 
-- `Sign`: letters and pixel data
 - `Quiz`: saved quizzes
 - `QuizResult`: scores for each attempt
 - `Progress`: learned signs and quiz results
