@@ -19,15 +19,7 @@ This records what we finished in release 0.4.0. The two core goals, an **AI quiz
 | Members RSVP to meet-ups and connect with each other | Done |
 | Developer deploys the site to Vercel from `main` | Done |
 
-## 2. Not finished
-
-- Awareness page of ASL resources.
-- Category filter and expanded facts on the History page.
-- Word signs (the library covers the letters A to Z).
-- Instant updates with Parse Live Query: the code supports it, but we did not enable it, so pages refresh every 15 seconds.
-- Keeping `develop` up to date for Vercel preview deploys.
-
-## 3. Decisions
+## 2. Decisions
 
 | Decision | Choice | Why |
 |---|---|---|
@@ -38,7 +30,7 @@ This records what we finished in release 0.4.0. The two core goals, an **AI quiz
 | Live updates | Refresh every 15 seconds | Live Query required validating a payment card |
 | Video calls | Jitsi Meet | Free and needs only a link |
 
-## 4. Architecture
+## 3. Architecture
 
 ```
 React (Vercel)
@@ -49,7 +41,7 @@ React (Vercel)
 
 For AI quizzes, Cloud Code requires login, limits requests per user, and validates every quiz so it cannot use signs outside the library.
 
-## 5. Data (Parse classes)
+## 4. Data (Parse classes)
 
 | Class | Holds |
 |---|---|
