@@ -1,125 +1,64 @@
-# ASL Awareness Project: Development Plan
+# ASL Awareness Project: Plan and Outcome
 
 Marcos Cisneros and Elijah Jones
 
-This plan turns Feature 5 into the full course project. The emphasis is on two things:
+This records what we finished in release 0.4.0. The two core goals, an **AI quiz builder** and **quizzes with a sign library**, were both completed.
 
-1. **AI quiz builder**: a user chats with an assistant and gets a quiz back.
-2. **Animated sign library**: quizzes that show animated ASL signs.
+## 1. User and developer stories finished
 
-Everything else (progress tracking, awareness page, history filter, deploy) supports those two.
+| Story | Status |
+|---|---|
+| User builds quizzes via AI (React chat panel, Node Cloud Code, language model API) | Done |
+| User takes quizzes using a library of sign photos and videos (`quiz.md` guides the AI) | Done |
+| User takes a starter quiz and sees the score | Done |
+| Quiz attempts are saved and shown as previous attempts | Done |
+| Progress is stored per user, with practice quizzes for weak signs | Done |
+| User creates an account and manages a profile | Done |
+| User browses the ASL sign directory and history | Done |
+| User schedules video meet-ups, with reporting and moderation | Done |
+| Members RSVP to meet-ups and connect with each other | Done |
+| Developer deploys the site to Vercel from `main` | Done |
 
----
+## 2. Not finished
 
-## 1. Where the project is today
+- Awareness page of ASL resources.
+- Category filter and expanded facts on the History page.
+- Word signs (the library covers the letters A to Z).
+- Instant updates with Parse Live Query: the code supports it, but we did not enable it, so pages refresh every 15 seconds.
+- Keeping `develop` up to date for Vercel preview deploys.
 
-- Working: Parse/Back4App backend, authentication, protected routes, Signs page (28x28 grayscale sprites drawn on a canvas), History page.
-- Not wired in yet: `quiz.json` (a few questions) and `awareness.json` (2 entries) exist but have no routes.
-- Missing: Progress and QuizResult classes, category filter on History, any animated signs, any AI feature, Vercel deployment.
-- Known bug to fix first: `SignPage.jsx` imports `./signImage.jsx`, but the file is `SignImage.jsx`. This works on macOS and breaks on Vercel's Linux build.
-- The Signs page itself says motion is not included, so J, Z and any word signs need new animated assets.
-
-## 2. User and developer stories
-
-| # | Story | Group |
-|---|---|---|
-| 1 | Developer stores what each user has learned in a `Progress` class linked to their account | Data |
-| 2 | Logged-in user saves quiz scores to a `QuizResult` class | Data |
-| 3 | User takes a quiz loaded from `quiz.json` and sees the score on submit | Quiz |
-| 4 | User browses a finished Awareness page of ASL resources | Content |
-| 5 | User reads expanded ASL history facts and filters them by category | Content |
-| 6 | Developer deploys the site to Vercel from `develop` and `main` | Deploy |
-| 7 | **User builds quizzes via AI** (Node backend/Cloud Code to LLM API, React chat widget) | **Core** |
-| 8 | **User loads and takes quizzes using a library of animated sign images** (`quiz.json` / `quiz.md` helps the LLM load them) | **Core** |
-
-Partner stories go here so we can align them with the above:
-
-- _(add stories)_
-
-## 3. Decisions made
+## 3. Decisions
 
 | Decision | Choice | Why |
 |---|---|---|
-| Frontend host | Vercel (`main` = production, `develop` = preview) | Story 6 |
-| Backend for AI | **Back4App Cloud Code** (Node) | Matches story 7; user is built in as `request.user`. We have access to the Back4App account. |
-| LLM | **Google Gemini API free tier** (via Google AI Studio) | Free, supports JSON-schema structured output. Behind a small adapter file so it can be swapped (Groq, OpenRouter). |
-| Chat widget scope | **Quiz building only** (no tutoring) | Keeps it simple and safe |
-| Animation source | Openly licensed assets from the internet (mainly Wikimedia Commons), downloaded into the repo with attribution | Reuse without license problems |
-
-Caveats:
-- Cloud Code is deployed separately from Vercel (upload through the Back4App dashboard or the `b4a` CLI), and `develop` and `main` share the same Back4App backend. Be careful before uploading.
-- We have not yet confirmed that our Back4App plan allows outbound HTTP calls to Gemini. This is the first thing we test in phase 5. If it fails, the same Node logic moves to a Vercel serverless function.
-- Gemini free-tier limits and terms can change. Check them when we set up. Only quiz prompts and the sign list are sent, never user account data.
-- The Gemini key lives only in Back4App environment settings, never in the repo or browser.
+| Frontend host | Vercel | Deploys automatically from GitHub |
+| Backend | Back4App with Node Cloud Code | Keeps API keys off the browser and knows who is logged in |
+| AI model | Switchable: Groq, Grok or Gemini | Gemini calls kept failing on the free plan |
+| Sign media | Wikimedia Commons photos (CC BY-SA 3.0), with our own J and Z videos | Open license, and we found no suitable motion footage |
+| Live updates | Refresh every 15 seconds | Live Query required validating a payment card |
+| Video calls | Jitsi Meet | Free and needs only a link |
 
 ## 4. Architecture
 
 ```
 React (Vercel)
-  |-- Parse SDK --> Back4App: users, Sign, Quiz, QuizResult, Progress
-  |-- Parse.Cloud.run("generateQuiz") --> Cloud Code --> Gemini API
+  |-- Parse SDK -----------> Back4App database
+  |-- Parse.Cloud.run() ---> Cloud Code (Node) ---> language model API
+  |-- link ----------------> Jitsi Meet
 ```
 
-- The chat widget sends the conversation to `generateQuiz`.
-- Cloud Code requires a logged-in user, rate-limits per user, and calls Gemini with the quiz schema and `quiz.md`.
-- Gemini returns structured JSON. Cloud Code validates it against the schema and rejects any `signId` that is not in the sign library, so the model cannot invent signs.
-- The quiz is returned to the browser, played in the quiz player, and can be saved to the `Quiz` class.
+For AI quizzes, Cloud Code requires login, limits requests per user, and validates every quiz so it cannot use signs outside the library.
 
-## 5. Data model (Parse classes)
+## 5. Data (Parse classes)
 
-- **Sign** (exists): `label`, `pixels`
-- **Quiz**: `owner` (pointer to user), `title`, `questions` (array), `source` (`static` or `ai`)
-- **QuizResult**: `user`, `quiz`, `score`, `total`, `answers`, timestamp
-- **Progress**: `user`, `signsLearned[]`, `historyRead[]`, `quizzesTaken`
-
-Security: private ACLs and class-level permissions, so each user reads and writes only their own rows. Guests can take quizzes and see the score; saving requires login.
-
-How Progress gets filled: a "mark as learned" action on signs, history facts marked read, and quiz completion updating counts.
-
-## 6. Quiz format
-
-`quiz.json` stays the contract. Existing `radio` questions keep working, and we add:
-
-- `sign-to-letter`: shows an animated sign, asks what it is
-- `letter-to-sign`: gives a letter or word, offers several animations
-
-Each sign question references a `signId` from the sign library. `quiz.md` documents this schema and lists the available sign IDs. It is what we feed the LLM.
-
-## 7. Animated sign library
-
-- `signLibrary.json` manifest per entry: `id`, `label`, `category`, `media` (webp, gif or mp4), `description`, `hasMotion`, `source`, `license`, `author`.
-- Files live in `public/signs/` (downloaded, not hotlinked).
-- A reusable `AnimatedSign` component with a pause control and support for reduced-motion settings.
-- A Credits section on the page.
-- Starting set: alphabet A-Z (J and Z properly animated), then common words if openly licensed ones exist.
-- Do not scrape Lifeprint, SignASL, Giphy, or restrictive datasets. Verify each license before adding.
-
-## 8. Phases
-
-1. **Foundation and deploy**: fix the import case, move Parse keys to `VITE_*` env vars, add `vercel.json` with an SPA rewrite, deploy `main` and `develop`.
-2. **Content pages**: Awareness page with real content, History category filter and expanded facts.
-3. **Quiz player and data layer**: `/quiz` route, scoring, `Quiz`, `QuizResult`, `Progress`, "save my score", "mark as learned".
-4. **Animated sign library**: manifest, assets with attribution, `AnimatedSign`, browse page, new question types.
-5. **AI quiz builder**: test Gemini from Cloud Code first, then `generateQuiz` with validation, `quiz.md`, then the chat widget and saving generated quizzes.
-6. **Polish**: README and CHANGELOG, accessibility, tests for scoring and validation, demo script.
-
-## 9. Story coverage
-
-| Story | Phase |
+| Class | Holds |
 |---|---|
-| 1 Progress | 3 |
-| 2 QuizResult | 3 |
-| 3 Take quiz, see score | 3 |
-| 4 Awareness page | 2 |
-| 5 History filter | 2 |
-| 6 Vercel deploy | 1 |
-| 7 AI quiz builder | 5 |
-| 8 Animated sign quizzes | 4 (uses 3 and 5) |
+| `Sign` | Letter and pixel data |
+| `Quiz` | A user's saved quizzes |
+| `QuizResult` | Score for each attempt |
+| `Progress` | Learned signs, per-sign results and study days |
+| `Meetup`, `MeetupReport` | Scheduled meet-ups and reports |
+| `MeetupRsvp`, `Connection`, `ContactNote` | Attendance and member connections (server access only) |
+| `LiveEvent` | Private "something changed" signals |
 
-## 10. Open items
-
-- Confirm Back4App plan allows outbound calls from Cloud Code (phase 5 first step).
-- Elijah to add Marcos as a Back4App collaborator, or confirm shared login use, and decide who holds the Gemini key.
-- Find and license-check animation sources.
-- Check whether the instructor requires Cloud Code specifically (we are using it).
-- Split of work between Marcos and Elijah (to decide after partner stories are added).
+Quizzes, attempts and progress are readable only by their owner.
