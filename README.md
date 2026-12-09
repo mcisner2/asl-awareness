@@ -18,7 +18,7 @@ A web app that helps people learn American Sign Language (ASL) and about Deaf cu
 - `src/Shared/Components/`: one folder per feature (Signs, Quiz, Progress, Meetups and so on)
 - `cloud/`: server code for AI quizzes, meet-ups and connections
 - `public/`: sign photos, videos and logos
-- `scripts/`: tests and helper scripts
+- `scripts/`: helper scripts
 
 ## Run it locally
 
@@ -74,14 +74,6 @@ Test on the live site or locally. Most stories need an account: choose **Login /
 ### 9. Deploy to Vercel (developer)
 1. Push or merge to `main`.
 2. **Expected:** Vercel builds automatically, and the live site updates when the deployment shows **Ready**.
-
-## Automated tests
-
-```
-node --test scripts/*.test.mjs src/Shared/Components/*/*.test.js
-npm run lint
-npm run build
-```
 
 ## More information
 
