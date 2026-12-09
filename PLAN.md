@@ -4,16 +4,15 @@ Marcos Cisneros and Elijah Jones
 
 ## User stories
 
-- Make quizzes with AI
-- Take quizzes that use sign photos and videos
-- Take a starter quiz and see the score
-- See past quiz attempts
-- Track progress and practice weak signs
-- Make an account and edit a profile
-- Browse signs and ASL history
-- Schedule video meet-ups and report bad ones
-- RSVP to meet-ups and connect with other people
-- Deploy to Vercel from `main`
+Marcos
+1. Deploy the site to Vercel
+2. Make quizzes with AI
+3. Save quiz progress and attempts
+
+Elijah
+1. Read the ASL history page
+2. Use a polished interface
+3. Meet other people over Jitsi video calls
 
 ## Choices we made
 

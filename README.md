@@ -30,51 +30,38 @@ The server code is uploaded separately. Upload everything in `cloud/` to Back4Ap
 
 ## Testing the user stories
 
-Most of these need an account, which you can make under Login / Register.
+Some of these need an account, which you can make under Login / Register.
 
-### 1. Look up signs
-1. Go to Signs.
-2. Search for a letter and change the sort order.
-3. The matching signs show up. J and Z play as videos.
+### Marcos
 
-### 2. Read ASL history
-1. Go to History.
-2. A list of events shows up.
+#### 1. Deploy to Vercel
+1. Push or merge to `main`.
+2. Vercel builds the site on its own and updates the live site.
 
-### 3. Make an account and edit your profile
-1. Register and go to Profile.
-2. Change your name, save, and log out.
-3. The new name is saved, and private pages now send you to the login page.
+#### 2. Make a quiz with AI
+1. Go to Quiz and type something like "5 questions on letters A-F with signs".
+2. The new quiz shows up in your list, and you can take it.
 
-### 4. Take a quiz with signs
-1. Go to Quiz and pick the ASL Starter Quiz.
-2. Answer the questions and submit.
-3. You get a score and a list of signs to review. The attempt also shows under Previous attempts.
-
-### 5. Make a quiz with AI
-1. On the Quiz page, type something like "5 questions on letters A-F with signs".
-2. The new quiz shows up in your list.
-
-### 6. Check progress and practice
-1. On Signs, mark a few signs as learned.
-2. Take a quiz and get some wrong on purpose.
-3. Go to Progress and click Practice these signs.
+#### 3. Save quiz progress and attempts
+1. Go to Quiz, take the ASL Starter Quiz and get some wrong on purpose.
+2. Open Previous attempts under that quiz to see your score.
+3. Go to Progress to see the updated numbers, then click Practice these signs.
 4. The practice quiz includes the signs you missed.
 
-### 7. Schedule a meet-up
+### Elijah
+
+#### 1. History page
+1. Go to History.
+2. A list of ASL history events shows up.
+
+#### 2. Interface
+1. Open the home page and click through the pages in the navigation bar.
+2. The pages share the same navy and gold style.
+
+#### 3. Jitsi video meet-ups
 1. Go to Meet-ups and schedule one at least 5 minutes from now.
-2. It shows up in the list, and other users see it within about 15 seconds. The video link appears 15 minutes before it starts.
-
-### 8. Connect with someone
-You need two accounts for this, so use a normal window and a private window.
-1. On the second account, open the meet-up, click Who is going, then I'm going.
-2. On one account, click Connect next to the other person's name.
-3. On the other account, go to Profile and click Accept.
-4. Both accounts show the connection.
-
-### 9. Deploy
-1. Push or merge to `main`.
-2. Vercel builds the site on its own.
+2. It shows up in the list, and other users see it within about 15 seconds.
+3. From 15 minutes before it starts, click Join the video call. It opens in Jitsi.
 
 ## Other files
 
